@@ -1,4 +1,12 @@
 node_modules/
-.venv/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+build/
 dist/
-.env
+.venv/
+.env*
+!.env.example
+/test-results/
+/playwright-report/
+/AGENTS.md
