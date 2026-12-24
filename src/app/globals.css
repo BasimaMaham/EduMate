@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Colours carried over from the EduMate prototype. */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #2e3338;
+  --card: #ffffff;
+  --primary: #5865f2;
+  --primary-strong: #4752c4;
+  --link: #4752c4;
+  --secondary: #f2f3f5;
+  --muted: #4e5058;
+  --border: #dcdee3;
+  --danger: #c4282c;
+}
+.dark {
+  color-scheme: dark;
+  --background: #36393f;
+  --foreground: #dcddde;
+  --card: #2f3136;
+  --primary: #5865f2;
+  --primary-strong: #4752c4;
+  --link: #a5adff;
+  --secondary: #40444b;
+  --muted: #b9bbbe;
+  --border: #202225;
+  --danger: #ff8a8c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-link: var(--link);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border bg-card; }
+  .field { @apply w-full rounded-lg border bg-secondary px-3 py-2.5 text-foreground placeholder:text-muted; }
+  .label { @apply mb-1.5 block text-sm font-medium; }
+  .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors disabled:opacity-60; }
+  .btn-primary { @apply bg-primary-strong text-white hover:bg-primary; }
+  .btn-secondary { @apply border bg-secondary hover:border-link; }
+  .btn-danger { @apply border border-danger text-danger hover:bg-danger/10; }
+  a.text-link:hover, button.text-link:hover { @apply underline underline-offset-2; }
+}
