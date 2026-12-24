@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // `npm run dev` treats this address as a different site from localhost and blocks it otherwise.
+  allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     return [
       {

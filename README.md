@@ -11,10 +11,10 @@ You need [Node.js 22 or newer](https://nodejs.org) and [Docker Desktop](https://
 
 ```sh
 npm install
-npm run db:start        # starts Supabase locally and prints its keys
-cp .env.example .env.local   # then paste the "Publishable" key into it
+npm run db:start        # starts Supabase locally, a few minutes the first time
+npx supabase status -o env | sed -n 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p; s/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/p' > .env.local
 npm run demo            # optional: made-up students and notes
-npm run dev             # http://127.0.0.1:3000
+npm run dev             # http://localhost:3000
 ```
 
 Sign in with any made-up address, such as `261234567@formanite.fccollege.edu.pk`. No real email is sent: the code
