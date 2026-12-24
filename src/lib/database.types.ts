@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "courses": {
                   Row: {
-                    "code": string,"credit_hours": string,"department_code": string,"id": number,"title": string
+                    "code": string,"credit_hours": string,"cross_listed": (string)[],"department_code": string,"id": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"credit_hours"?: string,"department_code": string,"id"?: never,"title": string
+                    "code": string,"credit_hours"?: string,"cross_listed"?: (string)[],"department_code": string,"id"?: never,"title": string
                   }
                   Update: {
-                    "code"?: string,"credit_hours"?: string,"department_code"?: string,"id"?: never,"title"?: string
+                    "code"?: string,"credit_hours"?: string,"cross_listed"?: (string)[],"department_code"?: string,"id"?: never,"title"?: string
                   }
                   Relationships: [
                     {

@@ -48,14 +48,28 @@ export async function listNotes(filters: NoteFilters) {
 
 export type NoteCardData = Awaited<ReturnType<typeof listNotes>>["notes"][number];
 
-export async function listCourses() {
+/** Every course, grouped by department. Cross-listed courses appear under each of their departments. */
+export async function listDepartments() {
   const supabase = await createClient();
+  // Courses are nested in departments because the API returns at most 1,000 rows at the top level.
   const { data, error } = await supabase
     .from("departments")
-    .select("code, name, courses(id, code, title, credit_hours, notes(count))")
+    .select("code, name, courses(id, code, title, cross_listed, notes(count))")
     .is("courses.notes.hidden_at", null)
     .order("name")
     .order("code", { referencedTable: "courses" });
   if (error) throw error;
-  return data;
+
+  const courses = data.flatMap((department) =>
+    department.courses.map(({ notes, cross_listed, ...course }) => ({
+      ...course, codes: [course.code, ...cross_listed], noteCount: notes[0]?.count ?? 0,
+    })),
+  );
+  return data
+    .map(({ code, name }) => ({
+      code, name, courses: courses.filter((course) => course.codes.some((item) => item.startsWith(`${code} `))),
+    }))
+    .filter((department) => department.courses.length > 0);
 }
+
+export type CourseItem = Awaited<ReturnType<typeof listDepartments>>[number]["courses"][number];

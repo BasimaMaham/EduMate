@@ -86,9 +86,12 @@ create table public.courses (
   code text not null unique check (code ~ '^[A-Z]{2,6} [0-9]{3}[A-Z]?$'),
   title text not null,
   credit_hours text not null default '',
-  department_code text not null references public.departments (code)
+  department_code text not null references public.departments (code),
+  -- Other codes for the same course, so that both departments share one set of notes.
+  cross_listed text[] not null default '{}'
 );
 create index on public.courses (department_code);
+create index on public.courses using gin (cross_listed);
 
 create table public.notes (
   id uuid primary key default gen_random_uuid(),
@@ -204,7 +207,8 @@ to authenticated;
 create function private.note_search_text(n public.notes) returns text
 language sql stable security definer set search_path = '' as $$
   select lower(concat_ws(' ', n.title, n.description, array_to_string(n.tags, ' '), n.instructor, n.term,
-    c.code, replace(c.code, ' ', ''), c.title))
+    c.code, replace(c.code, ' ', ''), c.title,
+    array_to_string(c.cross_listed, ' '), replace(array_to_string(c.cross_listed, ' '), ' ', '')))
   from public.courses c where c.id = n.course_id
 $$;
 
@@ -240,7 +244,7 @@ begin
   update public.notes n set search_text = private.note_search_text(n) where n.course_id = new.id;
   return null;
 end $$;
-create trigger after_course_update after update of code, title on public.courses
+create trigger after_course_update after update of code, title, cross_listed on public.courses
   for each row execute function private.after_course_update();
 
 create function private.after_rating_change() returns trigger

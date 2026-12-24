@@ -51,6 +51,23 @@ export async function readCode(email: string): Promise<string> {
   throw new Error(`No sign-in code arrived for ${email}`);
 }
 
+/**
+ * For its first ten seconds or so, a freshly started local Supabase sends its own default emails,
+ * which have no code. Waits until ours are in use.
+ */
+export async function waitForCodeEmails() {
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const email = newEmail();
+    const { error } = await anonClient().auth.signInWithOtp({ email });
+    if (error) throw error;
+    const found = await fetch(`${localSupabase().MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+    const { messages } = (await found.json()) as { messages: { Subject: string }[] };
+    if (messages[0]?.Subject === "Your EduMate sign-in code") return;
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+  }
+  throw new Error("Supabase is not using the email in supabase/templates/code.html");
+}
+
 export async function signIn(email = newEmail()) {
   const client = anonClient();
   const sent = await client.auth.signInWithOtp({ email });

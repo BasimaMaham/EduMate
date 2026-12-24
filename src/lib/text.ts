@@ -30,3 +30,7 @@ export function pageNumber(value: unknown): number {
   const page = Number(value);
   return Number.isInteger(page) && page >= 1 && page <= 10_000 ? page : 1;
 }
+
+/** Whether every word of the search appears somewhere in the text. */
+export const matchesWords = (query: string, text: string): boolean =>
+  query.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));

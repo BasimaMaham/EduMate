@@ -16,10 +16,12 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   await requireMember();
   const { slug } = await params;
   const page = pageNumber((await searchParams).page);
+  const code = courseCode(slug);
+  if (!/^[A-Z]{2,6} \d{3}[A-Z]?$/.test(code)) notFound();
   const supabase = await createClient();
   const { data: course } = await supabase
-    .from("courses").select("id, code, title, credit_hours, department:departments(name)")
-    .eq("code", courseCode(slug)).maybeSingle();
+    .from("courses").select("id, code, title, credit_hours, cross_listed, department:departments(name)")
+    .or(`code.eq."${code}",cross_listed.cs.{"${code}"}`).maybeSingle();
   if (!course) notFound();
   const { notes, total } = await listNotes({ courseId: course.id, page });
   const uploadHref = `/upload?course=${course.id}`;
@@ -29,7 +31,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       <Link href="/courses" className="text-link text-sm">All courses</Link>
       <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{course.code}: {course.title}</h1>
+          <h1 className="text-2xl font-semibold">{[course.code, ...course.cross_listed].join(" / ")}: {course.title}</h1>
           <p className="text-muted">
             {course.department.name}{course.credit_hours && `, ${course.credit_hours} credit hours`}
           </p>

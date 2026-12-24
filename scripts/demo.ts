@@ -1,7 +1,7 @@
 // Fills the local database with made-up students and notes, so there is something to look at.
 // It only ever talks to the local Supabase.
 import { randomUUID } from "node:crypto";
-import { adminClient, newMember, signIn } from "../tests/support/supabase.ts";
+import { adminClient, newMember, signIn, waitForCodeEmails } from "../tests/support/supabase.ts";
 
 const pdf = (line: string) =>
   Buffer.from(
@@ -22,6 +22,7 @@ const NOTES = [
   ["URDU 101", "Grammar basics with examples", "notes", "Spring 2026", "grammar", 1],
 ] as const;
 
+await waitForCodeEmails();
 const students = [];
 for (const name of ["Hira S.", "Omar K.", "Zainab R.", "Daniyal M."]) students.push(await newMember(name));
 

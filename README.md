@@ -18,7 +18,8 @@ npm run dev             # http://127.0.0.1:3000
 ```
 
 Sign in with any made-up address, such as `261234567@formanite.fccollege.edu.pk`. No real email is sent: the code
-arrives in the local inbox at http://127.0.0.1:54324. There is no test login in the app itself, so nothing needs to be
+arrives in the local inbox at http://127.0.0.1:54324. If the first email has a link instead of a code, Supabase was
+still starting: wait ten seconds and ask for a new code. There is no test login in the app itself, so nothing needs to be
 switched off for the real site.
 
 `npm run db:reset` empties the database and starts over.
@@ -55,7 +56,8 @@ GitHub runs all of them on every pull request.
 ## Everyday changes
 
 - **Email domain:** the allowed domains are rows in `private.allowed_email_domains`. Nothing else needs to change.
-- **Courses:** edit `supabase/seed.sql` and push again with `--include-seed`. Existing courses are updated.
+- **Courses:** the 2026-27 catalog is in `supabase/seed.sql`. Edit it and push again with `--include-seed`; existing
+  courses are updated. Fifteen courses have no credit hours, because the catalog leaves them out.
 - **Suspend someone:** set `suspended_at = now()` on their row in `public.profiles`.
 
 ## Where things are

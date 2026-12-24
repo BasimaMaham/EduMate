@@ -57,6 +57,7 @@ test("a student shares notes and a classmate finds, downloads, rates and reports
   await mainLink(page, "Upload").click();
   await page.getByTestId("file").setInputFiles({ name: "chapter 5.pdf", mimeType: "application/pdf", buffer: PDF });
   await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Department").selectOption("Mathematics");
   await page.getByLabel("Course").selectOption({ label: "MATH 109: Quantitative Reasoning I (Advanced)" });
   await page.getByLabel("Type").selectOption("Notes");
   await page.getByLabel("Tags").fill("Midterm, #formulas, midterm");
@@ -106,11 +107,12 @@ test("a student shares notes and a classmate finds, downloads, rates and reports
 
 test("a renamed program is refused", async ({ page }) => {
   await join(page, "Zainab Sample");
-  await page.goto("/upload");
+  await mainLink(page, "Upload").click();
   await page.getByTestId("file").setInputFiles({ name: "tool.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
   await expect(page.getByRole("main").getByRole("alert")).toContainText("not allowed");
   await page.getByTestId("file").setInputFiles({ name: "tool.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ program") });
   await page.getByLabel("Title").fill("Not really notes");
+  await page.getByLabel("Department").selectOption({ index: 1 });
   await page.getByLabel("Course").selectOption({ index: 1 });
   await page.getByLabel("Type").selectOption("Notes");
   await page.getByRole("checkbox").check();
@@ -154,4 +156,20 @@ test("an admin removes a reported note, and students cannot open the admin page"
   await card.getByRole("button", { name: "Remove note" }).click();
   await card.getByRole("button", { name: "Yes, continue" }).click();
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+});
+
+test("courses can be found by search, by department, and by either code when cross-listed", async ({ page }) => {
+  await join(page, "Course Finder");
+  await mainLink(page, "Courses").click();
+  await page.getByLabel("Search courses").fill("geog314");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText("1 course found.")).toBeVisible();
+  await page.goto("/courses?department=GEOG");
+  await noSidewaysScroll(page);
+  await page.getByRole("link", { name: "ENVR 314 / GEOG 314" }).click();
+  await expect(page.getByRole("heading", { name: "ENVR 314 / GEOG 314: Hydrosphere Resources" })).toBeVisible();
+  await page.goto("/courses/geog-314");
+  await expect(page.getByRole("heading", { name: "Hydrosphere Resources" })).toBeVisible();
+  await page.getByRole("link", { name: "Upload for this course" }).click();
+  await expect(page.getByLabel("Course").locator("option:checked")).toHaveText("ENVR 314 / GEOG 314: Hydrosphere Resources");
 });

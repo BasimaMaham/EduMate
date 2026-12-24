@@ -11,7 +11,7 @@ type Props = {
   userId: string;
   courseId: string;
   terms: string[];
-  departments: { name: string; courses: { id: number; code: string; title: string }[] }[];
+  departments: { name: string; courses: { id: number; label: string }[] }[];
 };
 
 export function UploadForm({ userId, courseId, terms, departments }: Props) {
@@ -19,6 +19,10 @@ export function UploadForm({ userId, courseId, terms, departments }: Props) {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"idle" | "uploading" | "publishing">("idle");
+  const [department, setDepartment] = useState(
+    () => departments.find(({ courses }) => courses.some(({ id }) => String(id) === courseId))?.name ?? "",
+  );
+  const courses = departments.find(({ name }) => name === department)?.courses ?? [];
   const picker = useRef<HTMLInputElement>(null);
 
   function choose(chosen: File | undefined) {
@@ -84,14 +88,23 @@ export function UploadForm({ userId, courseId, terms, departments }: Props) {
       </div>
 
       <div>
+        <label htmlFor="department" className="label">Department</label>
+        <select
+          id="department" className="field" required value={department}
+          onChange={(event) => setDepartment(event.target.value)}
+        >
+          <option value="" disabled>Select a department</option>
+          {departments.map(({ name }) => <option key={name}>{name}</option>)}
+        </select>
+      </div>
+      <div>
         <label htmlFor="course_id" className="label">Course</label>
-        <select id="course_id" name="course_id" className="field" required defaultValue={courseId}>
-          <option value="" disabled>Select a course</option>
-          {departments.map(({ name, courses }) => (
-            <optgroup key={name} label={name}>
-              {courses.map(({ id, code, title }) => <option key={id} value={id}>{code}: {title}</option>)}
-            </optgroup>
-          ))}
+        <select
+          key={department} id="course_id" name="course_id" className="field" required disabled={!department}
+          defaultValue={courses.some(({ id }) => String(id) === courseId) ? courseId : ""}
+        >
+          <option value="" disabled>{department ? "Select a course" : "Select a department first"}</option>
+          {courses.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
 
